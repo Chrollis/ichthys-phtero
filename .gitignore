@@ -1,0 +1,7 @@
+# Discussions
+/docs/
+
+# Local Environment
+.env
+.env.*
+!.env.example
