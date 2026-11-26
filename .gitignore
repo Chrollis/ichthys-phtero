@@ -5,3 +5,11 @@
 .env
 .env.*
 !.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local data
+/data/
