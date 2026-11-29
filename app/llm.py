@@ -1,7 +1,4 @@
-import os
-import time
-
-import httpx
+import os, time, json, httpx
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,6 +20,23 @@ def chat_once(messages: list[dict], model: str = "deepseek-flash") -> dict:
         "content": data["choices"][0]["message"]["content"],
         "usage": data["usage"],
     }
+
+
+def stream_chat(messages: list[dict], model: str = "deepseek-flash"):
+    payload = {"model": model, "messages": messages, "stream": True}
+    headers = {"Authorization": f"Bearer {API_KEY}"}
+    with httpx.stream("POST", URL, headers=headers, json=payload, timeout=60) as resp:
+        resp.raise_for_status()
+        for line in resp.iter_lines():
+            if not line.startswith("data: "):
+                continue
+            data = line[6:]
+            if data == "[DONE]":
+                break
+            obj = json.loads(data)
+            delta = obj["choices"][0]["delta"].get("content")
+            if delta:
+                yield delta
 
 
 LONG_SYSTEM = (
